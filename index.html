@@ -25,6 +25,8 @@ h2{font-size:15px;margin:0 0 10px}
 .logo{font-size:28px}
 .topbar .sub{color:rgba(255,255,255,.85)}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn.ghost.warn{background:rgba(255,80,80,.22);border-color:rgba(255,180,180,.6)}
+.btn.ghost.warn:hover{background:rgba(255,80,80,.35)}
 
 .btn{cursor:pointer;border:none;border-radius:8px;padding:8px 14px;font-size:13px;
   font-weight:600;background:var(--brand);color:#fff;transition:.15s;white-space:nowrap}
@@ -214,6 +216,7 @@ tr.pdone .pbar span{background:var(--ok)}
     <button id="btnImportJson" class="btn ghost" title="Nạp lại dữ liệu từ file backup">⬆ Nạp file</button>
     <button id="btnExportXlsx" class="btn ghost" title="Xuất bảng hiện tại ra Excel">📊 Xuất Excel</button>
     <button id="btnPrint" class="btn ghost">🖨 In</button>
+    <button id="btnClearMonth" class="btn ghost warn" title="Xóa dữ liệu của tháng đang chọn">🗑 Xóa dữ liệu</button>
     <input type="file" id="fileInput" accept="application/json" hidden />
   </div>
 </header>
@@ -894,6 +897,18 @@ document.getElementById("btnSave").addEventListener("click", () => {
   el.textContent = "✅ Đã lưu lúc " + new Date().toLocaleTimeString("vi-VN");
   el.classList.add("flash");
   setTimeout(() => el.classList.remove("flash"), 1500);
+});
+
+/* ---------- Xóa dữ liệu của tháng ---------- */
+document.getElementById("btnClearMonth").addEventListener("click", () => {
+  const y = db.activeYear, m = db.activeMonth;
+  if (!confirm(`Xóa toàn bộ dữ liệu của tháng ${m}/${y}?\n\n• Điểm danh & thù lao của TẤT CẢ các lớp trong tháng này sẽ bị xóa.\n• Các lớp bên ngoài của tháng này sẽ bị xóa.\n• Danh sách lớp và học sinh cá nhân vẫn được giữ lại.`)) return;
+  const classKey = y + "-" + m;      // khớp monthKey() của lớp (không pad)
+  const extKey = ymKey(y, m);        // khớp ym của lớp ngoài (có pad)
+  db.classes.forEach(c => { if (c.months[classKey]) delete c.months[classKey]; });
+  db.external = db.external.filter(x => x.ym !== extKey);
+  render();
+  alert(`Đã xóa dữ liệu tháng ${m}/${y}.`);
 });
 
 /* ---------- In theo khoảng tháng ---------- */
